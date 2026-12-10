@@ -62,9 +62,10 @@ Use when drafting content in Bob Fornal's established writing voice (for example
 
 ### `review-of-work`
 
-Ask for `/review-of-work` after an agent completes a task to get a
+Ask for `/review-of-work` or a review after an agent completes a task to get a
 learning-focused walkthrough of its diagnosis, options, decision,
-implementation, and testing in 20 minutes or less.
+implementation, and testing in 20 minutes or less. It uses `humanize-writing`
+for a final prose pass, with a fallback if that skill is unavailable.
 
 - Main guide: `claude/review-of-work/SKILL.md`
 - Research and limitations: `claude/review-of-work/references/learning-research.md`
@@ -73,7 +74,7 @@ For additional details on installation and usage, see `claude/README.md`.
 
 ## Claude Subagents
 
-Unlike automatically applied skills, subagents are invoked by name via Claude Code's Agent tool or Task delegation. Some skills, including `review-of-work`, are also deliberately user-invoked.
+Unlike automatically applied skills, subagents are invoked by name via Claude Code's Agent tool or Task delegation.
 
 ### `socratic-tutor`
 

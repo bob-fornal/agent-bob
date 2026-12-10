@@ -7,7 +7,7 @@ Personal collection of [Claude Code](https://claude.com/claude-code) skills. A s
 | Skill | Triggers on | What it does |
 |---|---|---|
 | [`humanize-writing/`](humanize-writing/) | Any substantive writing task (emails, posts, docs, PR descriptions, essays...) | Actively avoids generic "AI-sounding" tells -- overused vocabulary, boilerplate phrases, robotic sentence rhythm, formulaic structure. |
-| [`review-of-work/`](review-of-work/) | Explicit `/review-of-work` request after agent work | Teaches the diagnosis, alternatives, decision, implementation, and testing in a review of at most 20 minutes. |
+| [`review-of-work/`](review-of-work/) | Requests to review or debrief completed agent work, including `/review-of-work` | Teaches the diagnosis, alternatives, decision, implementation, and testing in a review of at most 20 minutes. |
 | [`write-like-bob/`](write-like-bob/) | Requests for a blog post, dev.to article, or write-up meant to sound like Bob Fornal | Reproduces Bob's actual writing voice, built from reading all 121 of his published [dev.to](https://dev.to/rfornal) articles. |
 
 Also included: [`write-like-bob.skill`](write-like-bob.skill) -- a packaged, portable copy of the
@@ -37,9 +37,11 @@ cp -r write-like-bob ~/.claude/skills/
 
 Or drag the `.skill` file into Claude Code / claude.ai when prompted to save a skill.
 
-Most skills apply automatically when a request matches their `description`.
-`review-of-work` is deliberately user-invoked: run `/review-of-work` after
-the agent's task, optionally identifying a PR, diff, or commit to review.
+Skills can apply automatically when a request matches their `description`.
+For a debrief, run `/review-of-work` after the agent's task or ask to review
+the work, optionally identifying a PR, diff, or commit. Install
+`humanize-writing` alongside it for the debrief's final writing pass; the
+review skill also includes a fallback if it is unavailable.
 
 Claude Code loads subagents from `~/.claude/agents/<name>.md` (personal, all projects) or
 `.claude/agents/<name>.md` (a single project). To install:
@@ -58,10 +60,11 @@ For the optional test-discovery helper used by `update-pr`, see the [installatio
 An evidence-grounded teaching handoff for a completed feature, task, or bug.
 It explains all five aspects of the work, separates documented history from
 inference, and includes an optional recall or transfer question with an answer.
-It is a walkthrough, not an automatic code review.
+It applies `humanize-writing` to the final draft. It is a walkthrough, not an
+automatic code review.
 
 **Contents:**
-- `SKILL.md` -- user-invoked workflow and 20-minute presentation budget.
+- `SKILL.md` -- debrief workflow, writing pass, and 20-minute presentation budget.
 - `references/learning-research.md` -- research rationale, sources, and access limitations.
 - `evals/evals.json` -- prompts for documented work, missing history, ambiguous scope, and an interactive review.
 

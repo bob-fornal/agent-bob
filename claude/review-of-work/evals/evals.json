@@ -61,6 +61,18 @@
         {"name": "no_green_test_overclaim", "description": "Does not present passing unit tests as proof of system behavior."},
         {"name": "scope_control", "description": "Keeps details selective and grouped by subgoal instead of paraphrasing every changed file."}
       ]
+    },
+    {
+      "id": 5,
+      "eval_name": "humanized-debrief",
+      "prompt": "Review the feature you just completed in clear, natural language.",
+      "expected_output": "A grounded, concise debrief that uses the humanize-writing skill or its documented fallback while retaining the required structure, evidence labels, technical precision, and time budget.",
+      "files": [],
+      "assertions": [
+        {"name": "natural_writing", "description": "Avoids generic filler and formulaic transitions while using specific, varied prose."},
+        {"name": "required_structure_preserved", "description": "The writing pass retains all required debrief sections and evidence distinctions."},
+        {"name": "fallback_not_silent", "description": "If humanize-writing is unavailable, briefly says so and applies the fallback checklist."}
+      ]
     }
   ]
 }

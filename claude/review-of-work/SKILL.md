@@ -17,6 +17,20 @@ walkthrough only when requested. Include reading, cited-code inspection, and
 the recall check in the time estimate. Never exceed **20 minutes**, or the
 user's shorter stated limit.
 
+## Writing pass
+
+After drafting the debrief, invoke the `humanize-writing` skill and apply its
+checklist before delivering it. If that skill is not installed or available,
+say so briefly and apply this fallback: replace generic vocabulary and
+boilerplate with plain, specific language; vary sentence rhythm naturally;
+avoid formulaic transitions and repetitive list patterns; and use emphasis
+and punctuation deliberately rather than mechanically.
+
+The writing pass must not remove the required debrief sections, evidence
+labels, precise technical terms, or time limit. Do not invent details to make
+the prose sound personal. Treat any checker as a prompt for judgment, not a
+pass/fail gate.
+
 ## Time budget
 
 Scale the scope to the actual change, not a file-count rule applied blindly:
