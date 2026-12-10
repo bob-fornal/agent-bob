@@ -1,12 +1,13 @@
 # agent-bob
 
-Personal collection of [Claude Code](https://claude.com/claude-code) skills. A skill is a `SKILL.md` file (plus optional reference docs and scripts) that Claude Code reads automatically when a request matches its description, so it applies the guidance below without being asked to load it explicitly.
+Personal collection of [Claude Code](https://claude.com/claude-code) skills. A skill is a `SKILL.md` file (plus optional reference docs and scripts). Claude Code can apply matching skills automatically, while explicitly invoked skills run when the user requests them.
 
 ## Skills
 
 | Skill | Triggers on | What it does |
 |---|---|---|
 | [`humanize-writing/`](humanize-writing/) | Any substantive writing task (emails, posts, docs, PR descriptions, essays...) | Actively avoids generic "AI-sounding" tells -- overused vocabulary, boilerplate phrases, robotic sentence rhythm, formulaic structure. |
+| [`review-of-work/`](review-of-work/) | Explicit `/review-of-work` request after agent work | Teaches the diagnosis, alternatives, decision, implementation, and testing in a review of at most 20 minutes. |
 | [`write-like-bob/`](write-like-bob/) | Requests for a blog post, dev.to article, or write-up meant to sound like Bob Fornal | Reproduces Bob's actual writing voice, built from reading all 121 of his published [dev.to](https://dev.to/rfornal) articles. |
 
 Also included: [`write-like-bob.skill`](write-like-bob.skill) -- a packaged, portable copy of the
@@ -19,10 +20,9 @@ Also included: [`write-like-bob.skill`](write-like-bob.skill) -- a packaged, por
 | [`agents/socratic-tutor.md`](agents/socratic-tutor.md) | Requests to be quizzed or tutored Socratically on a document | Given a document plus the correct answers/derivations, runs a guided Socratic dialogue -- questions instead of lectures, real room for counter-argument, and a closing assessment of depth of understanding and session effectiveness. |
 | [`agents/update-pr.md`](agents/update-pr.md) | Requests to update a PR branch from `main` or a specified source branch | Merges the source branch, resolves conflicts, tests changed code and fixes integration issues, and pushes the verified result to the PR. Include `main=develop` in the agent request to use `develop` instead of `main`. |
 
-Subagents are a different Claude Code primitive from skills: skills apply themselves
-automatically when a request matches their `description`; subagents run in an isolated
+Subagents are a different Claude Code primitive from skills: subagents run in an isolated
 context and are invoked deliberately (via the Agent/Task tool, or by name), with their own
-restricted toolset and system prompt.
+restricted toolset and system prompt. Skills can be automatic or explicitly user-invoked.
 
 ## Installation
 
@@ -31,12 +31,15 @@ Claude Code loads skills from `~/.claude/skills/<skill-name>/` (personal, all pr
 
 ```bash
 cp -r humanize-writing ~/.claude/skills/
+cp -r review-of-work ~/.claude/skills/
 cp -r write-like-bob ~/.claude/skills/
 ```
 
 Or drag the `.skill` file into Claude Code / claude.ai when prompted to save a skill.
 
-Once installed, no manual invocation is needed -- each skill's `description` frontmatter tells Claude Code when to use it, and it applies automatically on a matching request.
+Most skills apply automatically when a request matches their `description`.
+`review-of-work` is deliberately user-invoked: run `/review-of-work` after
+the agent's task, optionally identifying a PR, diff, or commit to review.
 
 Claude Code loads subagents from `~/.claude/agents/<name>.md` (personal, all projects) or
 `.claude/agents/<name>.md` (a single project). To install:
@@ -49,6 +52,18 @@ cp agents/update-pr.md ~/.claude/agents/
 For the optional test-discovery helper used by `update-pr`, see the [installation and usage instructions](../README.md#update-pr).
 
 ---
+
+## `review-of-work`
+
+An evidence-grounded teaching handoff for a completed feature, task, or bug.
+It explains all five aspects of the work, separates documented history from
+inference, and includes an optional recall or transfer question with an answer.
+It is a walkthrough, not an automatic code review.
+
+**Contents:**
+- `SKILL.md` -- user-invoked workflow and 20-minute presentation budget.
+- `references/learning-research.md` -- research rationale, sources, and access limitations.
+- `evals/evals.json` -- prompts for documented work, missing history, ambiguous scope, and an interactive review.
 
 ## `humanize-writing`
 

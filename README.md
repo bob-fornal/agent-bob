@@ -24,6 +24,12 @@ claude/
       signs-of-ai-writing.md
     scripts/
       check_ai_tells.py
+  review-of-work/
+    SKILL.md
+    evals/
+      evals.json
+    references/
+      learning-research.md
   write-like-bob/
     SKILL.md
     references/
@@ -54,11 +60,20 @@ Use when drafting content in Bob Fornal's established writing voice (for example
 - Voice evidence notes: `claude/write-like-bob/references/voice-notes.md`
 - Portable package: `claude/write-like-bob.skill`
 
+### `review-of-work`
+
+Ask for `/review-of-work` after an agent completes a task to get a
+learning-focused walkthrough of its diagnosis, options, decision,
+implementation, and testing in 20 minutes or less.
+
+- Main guide: `claude/review-of-work/SKILL.md`
+- Research and limitations: `claude/review-of-work/references/learning-research.md`
+
 For additional details on installation and usage, see `claude/README.md`.
 
 ## Claude Subagents
 
-Unlike skills (which apply automatically when a request matches), subagents are invoked by name via Claude Code's Agent tool or Task delegation.
+Unlike automatically applied skills, subagents are invoked by name via Claude Code's Agent tool or Task delegation. Some skills, including `review-of-work`, are also deliberately user-invoked.
 
 ### `socratic-tutor`
 
