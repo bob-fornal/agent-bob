@@ -8,6 +8,7 @@ Personal collection of [Claude Code](https://claude.com/claude-code) skills. A s
 |---|---|---|
 | [`humanize-writing/`](humanize-writing/) | Any substantive writing task (emails, posts, docs, PR descriptions, essays...) | Actively avoids generic "AI-sounding" tells -- overused vocabulary, boilerplate phrases, robotic sentence rhythm, formulaic structure. |
 | [`review-of-work/`](review-of-work/) | Requests to review or debrief completed agent work, including `/review-of-work` | Teaches the diagnosis, alternatives, decision, implementation, and testing in a review of at most 20 minutes. |
+| [`technical-writer/`](technical-writer/) | Technical documentation, procedures, API docs, and READMEs | Grounds technical claims in project sources and organizes instructions for the reader's task. |
 | [`write-like-bob/`](write-like-bob/) | Requests for a blog post, dev.to article, or write-up meant to sound like Bob Fornal | Reproduces Bob's actual writing voice, built from reading all 121 of his published [dev.to](https://dev.to/rfornal) articles. |
 
 Also included: [`write-like-bob.skill`](write-like-bob.skill) -- a packaged, portable copy of the
@@ -32,6 +33,7 @@ Claude Code loads skills from `~/.claude/skills/<skill-name>/` (personal, all pr
 ```bash
 cp -r humanize-writing ~/.claude/skills/
 cp -r review-of-work ~/.claude/skills/
+cp -r technical-writer ~/.claude/skills/
 cp -r write-like-bob ~/.claude/skills/
 ```
 
@@ -42,6 +44,8 @@ For a debrief, run `/review-of-work` after the agent's task or ask to review
 the work, optionally identifying a PR, diff, or commit. Install
 `humanize-writing` alongside it for the debrief's final writing pass; the
 review skill also includes a fallback if it is unavailable.
+`technical-writer` also uses `humanize-writing` for its prose pass when
+available and includes its own fallback.
 
 Claude Code loads subagents from `~/.claude/agents/<name>.md` (personal, all projects) or
 `.claude/agents/<name>.md` (a single project). To install:
@@ -54,6 +58,17 @@ cp agents/update-pr.md ~/.claude/agents/
 For the optional test-discovery helper used by `update-pr`, see the [installation and usage instructions](../README.md#update-pr).
 
 ---
+
+## `technical-writer`
+
+A source-grounded workflow for drafting, revising, and reviewing technical
+documentation. It covers task structure, verified examples, scope boundaries,
+and a final accuracy and clarity check. Pair it with `humanize-writing` for
+the prose pass; it works independently when that skill is unavailable.
+
+**Contents:**
+- `SKILL.md` -- technical writing workflow and completion evidence.
+- `evals/evals.json` -- scenarios for a procedure, missing API detail, and a bounded edit.
 
 ## `review-of-work`
 

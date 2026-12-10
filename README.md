@@ -30,6 +30,10 @@ claude/
       evals.json
     references/
       learning-research.md
+  technical-writer/
+    SKILL.md
+    evals/
+      evals.json
   write-like-bob/
     SKILL.md
     references/
@@ -51,6 +55,15 @@ Use for substantive prose where the output should read naturally and avoid commo
 - Main guide: `claude/humanize-writing/SKILL.md`
 - Deep reference: `claude/humanize-writing/references/signs-of-ai-writing.md`
 - Optional checker: `python claude/humanize-writing/scripts/check_ai_tells.py <path-to-draft>`
+
+### `technical-writer`
+
+Use for source-grounded technical documentation, procedures, API docs, and
+READMEs. It pairs task-focused documentation with the `humanize-writing`
+prose pass when available.
+
+- Main guide: `claude/technical-writer/SKILL.md`
+- Evaluation scenarios: `claude/technical-writer/evals/evals.json`
 
 ### `write-like-bob`
 
