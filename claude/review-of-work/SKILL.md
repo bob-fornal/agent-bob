@@ -72,7 +72,7 @@ Adapt technical depth to the user's familiarity. If unknown, use plain
 language, define necessary terms, and give paths and symbols for inspection.
 Use these six sections in order:
 
-### 0. 60-second mental model
+### 1. 60-second mental model
 
 Open with:
 - **Thesis:** one sentence on what changed and which behavior or invariant
@@ -83,7 +83,7 @@ Open with:
   where data or control changed (`before -> after`). Use prose instead if no
   diagram clarifies the change; do not make a sprawling diagram.
 
-### 1. Diagnosis: symptom -> mechanism
+### 2. Diagnosis: symptom -> mechanism
 
 Explain the causal chain: trigger or requirement gap, evidence, and the
 mechanism that explains the behavior. Include one to three eliminated
@@ -93,7 +93,7 @@ diagnosis history is missing, distinguish a current-code inference from the
 agent's documented investigation; say when the evidence cannot establish a
 root cause.
 
-### 2. Options considered
+### 3. Options considered
 
 Compare actual options recorded in the agent history or design artifacts,
 using only decision-relevant drivers such as correctness, blast radius,
@@ -108,7 +108,7 @@ alternatives, say that. A code-grounded retrospective possibility may be
 included only when useful, labeled clearly as **not recorded as considered**;
 do not portray a strawman as a serious alternative.
 
-### 3. Decision and rationale
+### 4. Decision and rationale
 
 State the choice in brief ADR style:
 - **Choice:** selected approach.
@@ -121,7 +121,7 @@ State the choice in brief ADR style:
 If motivation, trade-off, or a revisit trigger was not recorded, say so or
 label any recommendation as retrospective; do not pass it off as history.
 
-### 4. Implementation: subgoal walkthrough
+### 5. Implementation: subgoal walkthrough
 
 Group changes into **two to five subgoals**, not an alphabetical or
 file-by-file inventory. For each, name the intent (for example, "Validate
@@ -131,7 +131,7 @@ through the new behavior. Call out non-obvious coupling, ordering constraints,
 and failure modes only when relevant. Show only a minimal excerpt or seam
 that carries the invariant; never paste full files or large diffs.
 
-### 5. Verification and blind spots
+### 6. Verification and blind spots
 
 Map each important behavior or risk to the check and result:
 
@@ -145,7 +145,7 @@ Do not treat a test's presence as proof it passed. End with:
   schema drift, mocks hiding real I/O, or skipped suites. Include only gaps
   relevant to this change.
 
-### 6. Three-minute retention check
+### 7. Three-minute retention check
 
 Close with two or three brief, short-answer prompts, not multiple choice:
 
