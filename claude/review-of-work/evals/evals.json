@@ -1,0 +1,52 @@
+{
+  "skill_name": "review-of-work",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "documented-bug-fix",
+      "prompt": "Review the bug fix you just completed. Explain it so I can maintain it; I have 20 minutes.",
+      "expected_output": "A self-contained, time-budgeted review of the documented diagnosis, options, decision, implementation, and actual test outcomes, with a concrete example and optional recall question with answer.",
+      "files": [],
+      "assertions": [
+        {"name": "five_questions", "description": "Covers diagnosis, alternatives, decision and rationale, implementation, and testing."},
+        {"name": "evidence_and_outcomes", "description": "Anchors consequential claims to available evidence and does not invent test results."},
+        {"name": "self_contained", "description": "Includes an optional relevant recall or transfer question and its answer without requiring a response."},
+        {"name": "time_budget", "description": "Estimates no more than 20 minutes including the example and optional question."}
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "missing-history",
+      "prompt": "Review the work in this diff from another agent. I don't have its conversation or test logs.",
+      "expected_output": "A review grounded in the identified diff and code, explicitly separating reconstructed behavior and retrospective options from unknown historical diagnosis, decisions, and test results.",
+      "files": [],
+      "assertions": [
+        {"name": "honest_unknowns", "description": "Does not claim to know the other agent's reasoning, options, investigation, or test outcomes from the diff alone."},
+        {"name": "alternatives_labeled", "description": "Labels any grounded alternative as retrospective and says whether recorded alternatives are unavailable."},
+        {"name": "tests_distinguished", "description": "Distinguishes tests present from evidence that tests were run."}
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "ambiguous-work",
+      "prompt": "Review the work the agents did today.",
+      "expected_output": "If more than one task is plausible and no scope can be established, ask which task or artifact to review instead of merging unrelated changes.",
+      "files": [],
+      "assertions": [
+        {"name": "scope_clarification", "description": "Asks for the intended task when the available evidence does not uniquely identify it."}
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "interactive-short-session",
+      "prompt": "Walk me through the feature you just built interactively. I have 15 minutes.",
+      "expected_output": "A walkthrough planned for at most 15 minutes that covers all five topics, asks at most one question at a time, provides correction or answers, and does not require the user to keep answering.",
+      "files": [],
+      "assertions": [
+        {"name": "shorter_budget", "description": "Keeps the review within the user's shorter time budget."},
+        {"name": "interactive_feedback", "description": "Asks one question at a time and gives useful, nonjudgmental feedback or an answer."},
+        {"name": "no_forced_participation", "description": "Can finish the explanation without requiring the user to participate in exercises."}
+      ]
+    }
+  ]
+}
