@@ -21,6 +21,27 @@ revisit the original studies when available.
 
 ## Findings and design implications
 
+### Why this presentation structure
+
+The following links from learning research to the skill's format are
+**design rationales**, not direct evaluations of this debrief or guarantees
+that a particular reader will retain more:
+
+| Technique | Research connection | Application in this skill |
+| --- | --- | --- |
+| Replace search narration with causal links | Cognitive-load accounts distinguish task-relevant demands from avoidable demands on working memory. | Skip the agent's tool chronology; connect symptom, evidence, and mechanism so attention stays on the problem model. |
+| Group implementation by subgoal | Worked examples and self-explanation research motivate organizing steps around meaningful principles rather than surface details. | Explain two to five intent-labeled subgoals and the invariant each preserves, not a list of edited files. |
+| Orient with one boundary map | A compact visual alongside prose is a presentation heuristic; this research review did not establish a general dual-coding benefit for code debriefs. | Show one small control/data boundary before the detail, only when it reduces cross-file hunting. |
+| Compare trade-offs and name a revisit trigger | ADR-style decision records are an engineering practice, not a learning-science intervention. | Preserve actual decision forces and accepted costs so later readers can reconsider the choice rather than cargo-cult it. |
+| Ask short-answer recall questions | Practice testing and distributed practice received high utility ratings in the Dunlosky review; self-explanation was rated moderate. | Add a few constructed-recall and transfer prompts, then provide hidden reference answers for feedback. The prompts remain optional. |
+| Set a hard time ceiling | A 20-minute limit is a product constraint, not a threshold derived from cognitive science. | Scale word count with task scope; omit boilerplate before cutting code-inspection and recall time. |
+
+The idea that labels, diagrams, or a particular word budget will reliably
+improve schema formation is a plausible design hypothesis, not a result
+demonstrated by the sources listed here. In particular, "dual coding" should
+not be used as a blanket justification for adding visuals: the boundary map
+is included only when it makes a real relationship easier to see.
+
 ### Retrieval and spacing
 
 Dunlosky et al., *Improving Students' Learning With Effective Learning
@@ -78,10 +99,12 @@ another turn. Do not infer expertise from job title or demand participation.
 
 ## Limits and choices
 
-- The causal story, evidence labels, decision comparison, word budget, and
-  time allocation are practical design choices, not experimentally validated
-  thresholds. The 1,200-word ceiling is a conservative planning aid; code
-  complexity, accessibility needs, and interaction speed still matter.
+- The causal story, subgoal organization, boundary map, decision comparison,
+  word bands, and time allocation are practical design choices, not
+  experimentally validated thresholds for software debriefs. The largest
+  review permits up to 1,800 words only when reading, code inspection, and
+  recall still plausibly fit the 20-minute cap. Accessibility needs and
+  interaction speed matter.
 - A test of immediate recall is not a measurement of long-term retention or
   transfer. A later, unassisted check on a new case would provide better
   evidence, but remains optional and outside this session's time budget.
@@ -89,3 +112,14 @@ another turn. Do not infer expertise from job title or demand participation.
   interventions. They do not prove that these exact prompts improve a
   developer's learning, that all feedback helps, or that more explanation is
   always better.
+- A polished option table can reward post-hoc rationalization. Record only
+  alternatives evidenced in the history; label useful alternatives
+  reconstructed from code as retrospective, and do not invent eliminated
+  suspects.
+- Passing mocked unit tests can leave real I/O and integration risks
+  untouched. Pair each claim with the check actually run and name material
+  blind spots; a green test label alone is not proof of system behavior.
+- A long debrief can consume the whole learning budget. For a 1,500-word
+  review, reading alone may take roughly 6-8 minutes; cited-code inspection
+  and recall still need time inside the same hard cap. Treat word counts as
+  planning aids and cut scope rather than rushing the user.

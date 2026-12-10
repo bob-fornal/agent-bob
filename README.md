@@ -30,6 +30,10 @@ claude/
       evals.json
     references/
       learning-research.md
+  technical-writer/
+    SKILL.md
+    evals/
+      evals.json
   write-like-bob/
     SKILL.md
     references/
@@ -52,6 +56,15 @@ Use for substantive prose where the output should read naturally and avoid commo
 - Deep reference: `claude/humanize-writing/references/signs-of-ai-writing.md`
 - Optional checker: `python claude/humanize-writing/scripts/check_ai_tells.py <path-to-draft>`
 
+### `technical-writer`
+
+Use for source-grounded technical documentation, procedures, API docs, and
+READMEs. It pairs task-focused documentation with the `humanize-writing`
+prose pass when available.
+
+- Main guide: `claude/technical-writer/SKILL.md`
+- Evaluation scenarios: `claude/technical-writer/evals/evals.json`
+
 ### `write-like-bob`
 
 Use when drafting content in Bob Fornal's established writing voice (for example dev.to posts and technical write-ups).
@@ -62,9 +75,10 @@ Use when drafting content in Bob Fornal's established writing voice (for example
 
 ### `review-of-work`
 
-Ask for `/review-of-work` after an agent completes a task to get a
+Ask for `/review-of-work` or a review after an agent completes a task to get a
 learning-focused walkthrough of its diagnosis, options, decision,
-implementation, and testing in 20 minutes or less.
+implementation, and testing in 20 minutes or less. It uses `humanize-writing`
+for a final prose pass, with a fallback if that skill is unavailable.
 
 - Main guide: `claude/review-of-work/SKILL.md`
 - Research and limitations: `claude/review-of-work/references/learning-research.md`
@@ -73,7 +87,7 @@ For additional details on installation and usage, see `claude/README.md`.
 
 ## Claude Subagents
 
-Unlike automatically applied skills, subagents are invoked by name via Claude Code's Agent tool or Task delegation. Some skills, including `review-of-work`, are also deliberately user-invoked.
+Unlike automatically applied skills, subagents are invoked by name via Claude Code's Agent tool or Task delegation.
 
 ### `socratic-tutor`
 
