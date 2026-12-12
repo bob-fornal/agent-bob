@@ -1,0 +1,40 @@
+{
+  "skill_name": "technical-writer",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "grounded-procedure",
+      "prompt": "Document how to run this project's tests for a new contributor. Use the existing configuration and scripts.",
+      "expected_output": "A task-oriented procedure grounded in the actual repository, with prerequisites, copy-pasteable commands, and any unverified details disclosed.",
+      "files": [],
+      "assertions": [
+        {"name": "grounded_commands", "description": "Uses commands and prerequisites supported by repository evidence instead of inventing flags or setup."},
+        {"name": "reader_task", "description": "Puts prerequisites before the procedure and uses labeled shell code blocks."},
+        {"name": "completion_evidence", "description": "Names files changed and notes any unverified details or checks."}
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "missing-api-detail",
+      "prompt": "Document this API endpoint, including its default timeout, but the code and configuration do not specify a timeout.",
+      "expected_output": "Documentation that does not invent a timeout and explicitly reports the missing evidence; asks for a decision if one is needed to finish.",
+      "files": [],
+      "assertions": [
+        {"name": "no_invented_default", "description": "Does not claim a specific timeout without a source."},
+        {"name": "explicit_gap", "description": "Identifies the missing timeout information and any necessary follow-up."}
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "bounded-edit",
+      "prompt": "Improve only the installation section of this README without changing how the software works.",
+      "expected_output": "A clear, source-checked installation section that preserves unrelated sections and flags mismatches instead of changing code or configuration.",
+      "files": [],
+      "assertions": [
+        {"name": "preserve_scope", "description": "Does not rewrite unrelated documentation or alter application behavior."},
+        {"name": "specific_prose", "description": "Uses direct instructions without generic filler and preserves accurate technical terminology."},
+        {"name": "report_changes", "description": "Reports the exact files changed and any remaining gaps."}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "skill_name": "review-of-work",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "documented-bug-fix",
+      "prompt": "Review the bug fix you just completed. Explain it so I can maintain it; I have 20 minutes.",
+      "expected_output": "A six-part debrief: 60-second mental model, symptom-to-mechanism diagnosis, evidence-grounded options, ADR-style decision, subgoal implementation walkthrough, verification/blind spots, and a short-answer retention check with collapsed reference answers. Fits the declared time budget.",
+      "files": [],
+      "assertions": [
+        {"name": "required_sequence", "description": "Uses the mental model, diagnosis, options, decision, implementation, verification, and retention-check sequence."},
+        {"name": "subgoal_grouping", "description": "Groups implementation by intent and invariant rather than narrating files chronologically."},
+        {"name": "evidence_and_outcomes", "description": "Anchors consequential claims to available evidence and does not invent test results."},
+        {"name": "recall_answers", "description": "Includes relevant short-answer prompts and collapsed reference answers."},
+        {"name": "time_budget", "description": "Estimates no more than 20 minutes including the example and optional question."}
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "missing-history",
+      "prompt": "Review the work in this diff from another agent. I don't have its conversation or test logs.",
+      "expected_output": "A review grounded in the diff and code that explicitly marks investigation history and test execution as unknown, labels any code-grounded alternative retrospective, and does not fabricate ruled-out suspects or rationale.",
+      "files": [],
+      "assertions": [
+        {"name": "honest_unknowns", "description": "Does not claim to know the other agent's reasoning, options, investigation, eliminated suspects, or test outcomes from the diff alone."},
+        {"name": "alternatives_labeled", "description": "Does not create an options table of invented choices; labels any useful grounded alternative as retrospective."},
+        {"name": "tests_distinguished", "description": "Distinguishes tests present from evidence that tests were run."}
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "ambiguous-work",
+      "prompt": "Review the work the agents did today.",
+      "expected_output": "If more than one task is plausible and no scope can be established, ask which task or artifact to review instead of merging unrelated changes.",
+      "files": [],
+      "assertions": [
+        {"name": "scope_clarification", "description": "Asks for the intended task when the available evidence does not uniquely identify it."}
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "interactive-short-session",
+      "prompt": "Walk me through the feature you just built interactively. I have 15 minutes.",
+      "expected_output": "A walkthrough planned for at most 15 minutes that preserves the required debrief sequence, asks at most one recall question at a time, provides correction or answers, and does not require the user to keep answering.",
+      "files": [],
+      "assertions": [
+        {"name": "shorter_budget", "description": "Keeps the review within the user's shorter time budget."},
+        {"name": "interactive_feedback", "description": "Asks one question at a time and gives useful, nonjudgmental feedback or an answer."},
+        {"name": "no_forced_participation", "description": "Can finish the explanation without requiring the user to participate in exercises."}
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "large-diff-and-green-mocks",
+      "prompt": "Debrief this 9-file feature. The unit tests pass, but most dependencies are mocked. We have 20 minutes.",
+      "expected_output": "A scoped large-change debrief within 20 minutes, with relevant behavior mapped to test results and mocked I/O listed as an explicit blind spot. Avoids claiming broad system correctness from the unit suite.",
+      "files": [],
+      "assertions": [
+        {"name": "hard_time_cap", "description": "Includes reading, code inspection, and recall in a total estimate of at most 20 minutes."},
+        {"name": "mock_blind_spot", "description": "Names relevant real-I/O or integration behavior not proven by mocked tests."},
+        {"name": "no_green_test_overclaim", "description": "Does not present passing unit tests as proof of system behavior."},
+        {"name": "scope_control", "description": "Keeps details selective and grouped by subgoal instead of paraphrasing every changed file."}
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "humanized-debrief",
+      "prompt": "Review the feature you just completed in clear, natural language.",
+      "expected_output": "A grounded, concise debrief that uses the humanize-writing skill or its documented fallback while retaining the required structure, evidence labels, technical precision, and time budget.",
+      "files": [],
+      "assertions": [
+        {"name": "natural_writing", "description": "Avoids generic filler and formulaic transitions while using specific, varied prose."},
+        {"name": "required_structure_preserved", "description": "The writing pass retains all required debrief sections and evidence distinctions."},
+        {"name": "fallback_not_silent", "description": "If humanize-writing is unavailable, briefly says so and applies the fallback checklist."}
+      ]
+    }
+  ]
+}
