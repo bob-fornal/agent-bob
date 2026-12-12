@@ -17,6 +17,11 @@ walkthrough only when requested. Include reading, cited-code inspection, and
 the recall check in the time estimate. Never exceed **20 minutes**, or the
 user's shorter stated limit.
 
+Tell the reader where to spend their attention. A reader with no signal about
+what is risky falls back to reading everything, which spends the budget on
+the parts that need it least. Lead with an overview and the open risks, then
+let the reader zoom into detail on demand.
+
 ## Writing pass
 
 After drafting the debrief, invoke the `humanize-writing` skill and apply its
@@ -35,17 +40,32 @@ pass/fail gate.
 
 Scale the scope to the actual change, not a file-count rule applied blindly:
 
-| Scope | Total time | Approximate review length |
-| --- | ---: | ---: |
-| Small, localized fix | 5-8 min | 500-800 words |
-| Medium feature or bug | 10-14 min | 900-1,300 words |
-| Large, cross-cutting change | 15-20 min | 1,400-1,800 words |
+| Scope | Total time | Total length | Core read (not collapsed) |
+| --- | ---: | ---: | ---: |
+| Small, localized fix | 5-8 min | 500-800 words | up to 500 words |
+| Medium feature or bug | 10-14 min | 900-1,300 words | up to 700 words |
+| Large, cross-cutting change | 15-20 min | 1,400-1,800 words | up to 900 words |
 
-These are planning ranges, not guarantees of reading speed. Count diagrams,
-code excerpts, and the recall check in the budget. Prefer leaving out
-boilerplate and deferring detail to the PR over crowding out the user's time
-to inspect cited symbols and think. If the user sets a shorter limit, scale
-down. An unusually complex change does not justify exceeding the cap.
+**Total length** counts everything, including collapsed blocks, diagrams,
+code excerpts, and the recall check. **Core read** is the text a reader sees
+without expanding anything; it should be readable in about five minutes and
+leave the rest of the budget for inspecting cited code, opening details, and
+recall. These are planning ranges, not guarantees of reading speed. Prefer
+leaving out boilerplate and deferring detail to the PR over crowding out the
+user's time to inspect cited symbols and think. If the user sets a shorter
+limit, scale down. An unusually complex change does not justify exceeding the
+cap.
+
+State the estimate in section 1 as a breakdown that adds up, for example
+`~12 min: 5 read, 4 inspect, 3 recall`.
+
+### Light path for small fixes
+
+For a small, localized fix with no recorded alternatives, merge sections 3
+and 4 into one **Decision** section of two or three sentences: what was
+chosen, why, and that no alternatives were recorded. Keep every other
+section, but keep each one short. Do not pad a small fix to fill the
+structure.
 
 ## Establish the evidence
 
@@ -66,22 +86,60 @@ down. An unusually complex change does not justify exceeding the cap.
    is useful and appropriate, label it as run now and report its actual
    outcome. Distinguish tests added from tests run.
 
+## Details on demand
+
+Keep the core read to what every reader needs. Put supporting depth in
+collapsed blocks the reader can open if their attention map says it matters:
+
+```html
+<details><summary>Options table</summary>
+
+...
+
+</details>
+```
+
+Collapse the full options table, code excerpts, and the retention-check
+answers. Never collapse the thesis, the attention items, the decision, or the
+verification table. If the output surface does not render HTML, put the same
+material under a `Details` heading after section 7 and point to it by name.
+
 ## Required sequence
 
 Adapt technical depth to the user's familiarity. If unknown, use plain
 language, define necessary terms, and give paths and symbols for inspection.
-Use these six sections in order:
+Use these seven sections in order (six on the light path):
 
 ### 1. 60-second mental model
 
 Open with:
 - **Thesis:** one sentence on what changed and which behavior or invariant
   should now hold.
-- **Scope:** touched files, public surface if any, and total estimated
-  minutes.
+- **Needs your attention:** the one to three things the reader must verify,
+  decide, or watch, most urgent first: an unverified behavior, an accepted
+  risk, a revisit trigger close to firing. Write `Nothing open` if the
+  evidence supports it. These items repeat in full in sections 4 and 6; this
+  line is the pointer, not the explanation.
+- **Scope and time:** touched files, public surface if any, and the time
+  breakdown.
+- **Attention map:** each subgoal from section 5, ranked **high**, **medium**,
+  or **low**, with a short reason taken from the evidence (see below). This
+  tells the reader where to spend inspection time.
 - **Boundary map:** a compact ASCII or Mermaid diagram of the one boundary
   where data or control changed (`before -> after`). Use prose instead if no
   diagram clarifies the change; do not make a sprawling diagram.
+
+Rank attention by observable signals only, strongest first:
+
+1. Behavior that is **not run**, only mocked, or failing.
+2. Security, auth, money, data-loss, or migration boundaries.
+3. Ordering, concurrency, caching, or other non-local coupling.
+4. A change to a public surface or a shared contract.
+5. Size and novelty of the change relative to the surrounding code.
+
+Every rank needs a stated reason. Do not rank by gut feeling, and do not mark
+everything high. If nothing distinguishes the subgoals, say so and skip the
+map.
 
 ### 2. Diagnosis: symptom -> mechanism
 
@@ -95,9 +153,10 @@ root cause.
 
 ### 3. Options considered
 
-Compare actual options recorded in the agent history or design artifacts,
-using only decision-relevant drivers such as correctness, blast radius,
-migration cost, performance, or reversibility:
+Give a one-line summary in the core read (`Chose X over Y because Z`), then
+compare the actual options recorded in the agent history or design artifacts
+in a collapsed block. Use only decision-relevant drivers such as correctness,
+blast radius, migration cost, performance, or reversibility:
 
 | Option | Mechanism | Upside | Downside | Risk or disqualifier |
 | --- | --- | --- | --- | --- |
@@ -124,12 +183,14 @@ label any recommendation as retrospective; do not pass it off as history.
 ### 5. Implementation: subgoal walkthrough
 
 Group changes into **two to five subgoals**, not an alphabetical or
-file-by-file inventory. For each, name the intent (for example, "Validate
-input at the boundary"), cite the relevant `path` and symbol, and explain the
-invariant each change preserves. Trace one representative input or failure
-through the new behavior. Call out non-obvious coupling, ordering constraints,
-and failure modes only when relevant. Show only a minimal excerpt or seam
-that carries the invariant; never paste full files or large diffs.
+file-by-file inventory. Order them by attention rank, highest first, unless a
+dependency forces another order. For each, name the intent (for example,
+"Validate input at the boundary"), cite the relevant `path` and symbol, and
+explain the invariant each change preserves. Trace one representative input
+or failure through the new behavior. Call out non-obvious coupling, ordering
+constraints, and failure modes only when relevant. Put the minimal excerpt or
+seam that carries the invariant in a collapsed block; never paste full files
+or large diffs.
 
 ### 6. Verification and blind spots
 
@@ -163,6 +224,23 @@ one question at a time, give specific and supportive correction, and offer
 the answer or stop if the user prefers. Never require participation to get
 the review.
 
+## Before delivering
+
+Check the draft against this list and fix what fails. It is a self-check, not
+output for the reader.
+
+- [ ] Sections appear in the required order (six on the light path).
+- [ ] **Needs your attention** is in section 1 and matches the gaps in
+      sections 4 and 6.
+- [ ] Every attention rank has an evidence-based reason.
+- [ ] Every claim about history, rationale, or test results is backed by the
+      record, or labeled as inferred, retrospective, or **not run**.
+- [ ] No test is reported as passing unless its output was observed.
+- [ ] Total length and core read fall inside the band for this scope, and the
+      time breakdown adds up to no more than the cap.
+- [ ] Two to five subgoals, grouped by intent, not by file.
+- [ ] Options table, excerpts, and reference answers are collapsed.
+
 ## Avoid
 
 - Chronological tool narration; keep the symptom-to-mechanism causal links.
@@ -172,8 +250,13 @@ the review.
   without evidence.
 - Treating green unit tests, especially mocked tests, as proof of overall
   system behavior. Make material blind spots explicit.
+- Burying open risks at the end where attention is lowest.
 - Exceeding the total time budget. Reading speed, code-inspection depth, and
   recall time all count.
 
-For research rationale, evidence limits, and design trade-offs, see
-`references/learning-research.md`.
+## References
+
+Load `references/learning-research.md` only when the user asks why the
+debrief is shaped this way, or when revising this skill. It holds the
+research rationale, evidence limits, and design trade-offs. It is not needed
+to write a normal debrief.
