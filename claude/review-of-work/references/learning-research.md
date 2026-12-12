@@ -1,5 +1,17 @@
 # Learning research behind the review
 
+## Contents
+
+- [Scope and evidence quality](#scope-and-evidence-quality)
+- [Findings and design implications](#findings-and-design-implications)
+  - [Why this presentation structure](#why-this-presentation-structure)
+  - [Retrieval and spacing](#retrieval-and-spacing)
+  - [Self-explanation and examples](#self-explanation-and-examples)
+  - [Feedback and prior knowledge](#feedback-and-prior-knowledge)
+- [Attention, ordering, and comprehension in code review](#attention-ordering-and-comprehension-in-code-review)
+- [Skill structure and measurement](#skill-structure-and-measurement)
+- [Limits and choices](#limits-and-choices)
+
 ## Scope and evidence quality
 
 The design combines research on learning with practical constraints of an
@@ -18,6 +30,12 @@ and a
 They report their own primary-source checks; those checks are not independent
 verification in this session. Treat the mapping below as provisional and
 revisit the original studies when available.
+
+A second research pass on 2026-12-12 reached primary sources on code-review
+attention and comprehension and on skill structure; see the two sections
+after the learning-science findings. That pass did not re-open the
+learning-science papers above (Dunlosky, Chi, Bisra, Renkl, Hattie,
+Kluger, Kalyuga), so their status is unchanged.
 
 ## Findings and design implications
 
@@ -96,6 +114,36 @@ less helpful with increasing expertise.
 instead of judging the person, and adapt detail to the user's familiarity.
 For a written review, include concise answers so feedback does not depend on
 another turn. Do not infer expertise from job title or demand participation.
+
+## Attention, ordering, and comprehension in code review
+
+These sources study humans reviewing diffs, not readers of an agent-written
+debrief. Applying them here is an analogy. Each claim below was checked by
+three independent verifiers on 2026-12-12; none was refuted.
+
+| Finding | Source and strength | Application in this skill |
+| --- | --- | --- |
+| Reviewing LLM-generated multi-file changes is a trust-calibration problem: with no confidence signal, reviewers read every line. A per-file risk signal was the proposed fix. | Gullstrand Heander et al., 2026 preprint, JetBrains/Lund ([arXiv 2606.01969](https://arxiv.org/pdf/2606.01969)). Not peer-reviewed; N=17 discovery, N=43 survey; effort reduction was expected by participants, not measured. **Medium.** | **Attention map** in section 1, ranked by observable signals with a stated reason. |
+| An overview, then per-file analysis, then snippet detail all rated above midpoint (3.50, 3.69, 3.91 of 5). Experienced reviewers chunk large changes because otherwise it will not fit in their head, and chunking can lose the big picture. | Same preprint; Wurzel Gonçalves et al., 2025 think-aloud study, 10 reviewers, 25 reviews ([arXiv 2503.21455](https://arxiv.org/html/2503.21455v1)). **Medium.** | Core read first, then **details on demand** in collapsed blocks; the overview stays visible. |
+| Reviewers follow the order a tool presents files in; later files get fewer comments and, for one defect type, lower detection. A replication found the effect significant but weak. | Fregnan et al., FSE 2022, and Baum et al., as summarized in arXiv 2503.21455. **Medium.** | **Needs your attention** goes in section 1, not only in section 6; subgoals are ordered by attention rank. |
+| A triage order (blockers, high priority, pending, advisory) differs from a severity order: what the reader must act on first leads. | CodeRabbit findings documentation ([docs](https://docs.coderabbit.ai/change-stack/findings)). One vendor's design, not a tested result. **Medium.** | Attention items are ordered by what the reader must verify or decide first. |
+| The more files in a change, the lower the share of review comments authors find useful. | Bosu, Greiler and Bird, MSR 2015 ([Microsoft Research](https://www.microsoft.com/en-us/research/?p=168510)). Correlational. **Medium.** | Two to five subgoals; scale down rather than enumerate every file. |
+| Understanding the change is the key aspect of review; knowledge transfer and team awareness are core outcomes. Education is one of four expectations of review at Google and is broadly valued. | Bacchelli and Bird, ICSE 2013 ([Microsoft Research](https://microsoft.com/en-us/research/?p=164195)); Sadowski et al., ICSE-SEIP 2018 ([Google Research](https://research.google/pubs/modern-code-review-a-case-study-at-google/)); Wurzel Gonçalves et al., 2025. **High.** | Keeps the skill's learning-first framing: mental model and causal story before inventory. |
+| Prescribed guidance had no strong overall effect on review performance. Guided checklists helped on a simple task; a plain checklist helped on a complex one. | Gonçalves et al., EMSE 2022, pre-registered, ~70 mostly novice developers ([Springer](https://link.springer.com/10.1007/s10664-022-10123-8)). Exploratory. **Low.** | **Light path** for small fixes; do not expect structure alone to produce learning. |
+
+## Skill structure and measurement
+
+| Finding | Source and strength | Application in this skill |
+| --- | --- | --- |
+| Keep SKILL.md under 500 lines; move detail to `references/` one level deep, say when to load each file, and give reference files over 100 lines a table of contents. | Anthropic skill best practices ([docs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)); [Anthropic engineering post](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills); [Agent Skills spec](https://agentskills.io/llms-full.txt). **High.** | SKILL.md says when to load this file; this file has a contents list. |
+| Provide an output template and a quality checklist before finalizing; match strictness to the need. | Same best-practices page; [Complete Guide to Building Skills](https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf?hsLang=en). One verifier noted strict templates are aimed at data formats. **Medium.** | **Before delivering** checklist; the section sequence stays a loose template. |
+| Evals check that a skill does what is expected; benchmark mode tracks pass rate, elapsed time, and tokens across versions. Reader time is not measured. | [Improving skill-creator](https://claude.com/blog/improving-skill-creator-test-measure-and-refine-agent-skills). **High.** | Evals use fixed fixtures in `evals/files/` and stand-in assertions: length bands, core-read size, time breakdown, attention placement. |
+
+No source measured how long any review format takes to read or whether it
+improves comprehension. The 20-minute fit is tested only through those
+stand-in assertions. Open questions: whether readers trust or ignore the
+attention ranks, and whether a triage-first, chunked debrief beats the
+previous format in a side-by-side comparison.
 
 ## Limits and choices
 

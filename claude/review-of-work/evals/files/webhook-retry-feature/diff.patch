@@ -1,0 +1,209 @@
+diff --git a/migrations/0007_webhook_attempts.sql b/migrations/0007_webhook_attempts.sql
+new file mode 100644
+--- /dev/null
++++ b/migrations/0007_webhook_attempts.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE IF NOT EXISTS webhook_attempts (
++  id            BIGSERIAL PRIMARY KEY,
++  delivery_id   UUID NOT NULL,
++  attempt       INT  NOT NULL,
++  status_code   INT,
++  error         TEXT,
++  next_retry_at TIMESTAMPTZ,
++  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
++  UNIQUE (delivery_id, attempt)
++);
+diff --git a/src/config/webhooks.ts b/src/config/webhooks.ts
+--- a/src/config/webhooks.ts
++++ b/src/config/webhooks.ts
+@@ -1,4 +1,8 @@
+ export const webhookConfig = {
+   timeoutMs: Number(process.env.WEBHOOK_TIMEOUT_MS ?? 5000),
++  maxAttempts: Number(process.env.WEBHOOK_MAX_ATTEMPTS ?? 6),
++  baseDelayMs: Number(process.env.WEBHOOK_BASE_DELAY_MS ?? 30_000),
++  maxDelayMs: Number(process.env.WEBHOOK_MAX_DELAY_MS ?? 3_600_000),
++  jitterRatio: 0.2,
+ };
+diff --git a/src/webhooks/types.ts b/src/webhooks/types.ts
+--- a/src/webhooks/types.ts
++++ b/src/webhooks/types.ts
+@@ -5,3 +5,11 @@ export interface WebhookDelivery {
+   payload: unknown;
+ }
++
++export type AttemptOutcome =
++  | { kind: 'delivered'; statusCode: number }
++  | { kind: 'retry'; statusCode?: number; error?: string; nextRetryAt: Date }
++  | { kind: 'dead'; statusCode?: number; error?: string };
++
++/** 408, 429 and 5xx are retried; other 4xx are permanent. */
++export const RETRYABLE_STATUS = (code: number) => code === 408 || code === 429 || code >= 500;
+diff --git a/src/webhooks/retry-policy.ts b/src/webhooks/retry-policy.ts
+new file mode 100644
+--- /dev/null
++++ b/src/webhooks/retry-policy.ts
+@@ -0,0 +1,18 @@
++import { webhookConfig } from '../config/webhooks';
++
++export function nextDelayMs(attempt: number, random: () => number = Math.random): number {
++  const { baseDelayMs, maxDelayMs, jitterRatio } = webhookConfig;
++  const exp = Math.min(maxDelayMs, baseDelayMs * 2 ** (attempt - 1));
++  const jitter = exp * jitterRatio * (random() * 2 - 1);
++  return Math.max(0, Math.round(exp + jitter));
++}
++
++export function shouldRetry(attempt: number, statusCode?: number): boolean {
++  if (attempt >= webhookConfig.maxAttempts) return false;
++  if (statusCode === undefined) return true; // network error or timeout
++  return statusCode === 408 || statusCode === 429 || statusCode >= 500;
++}
+diff --git a/src/webhooks/dispatcher.ts b/src/webhooks/dispatcher.ts
+--- a/src/webhooks/dispatcher.ts
++++ b/src/webhooks/dispatcher.ts
+@@ -1,20 +1,44 @@
+ import { httpClient } from '../http/client';
++import { jobStore } from '../queue/job-store';
++import { nextDelayMs, shouldRetry } from './retry-policy';
+ import { webhookConfig } from '../config/webhooks';
+-import type { WebhookDelivery } from './types';
++import type { AttemptOutcome, WebhookDelivery } from './types';
+
+-export async function dispatch(delivery: WebhookDelivery): Promise<void> {
+-  await httpClient.post(delivery.url, delivery.payload, {
+-    timeout: webhookConfig.timeoutMs,
+-  });
++export async function dispatch(delivery: WebhookDelivery, attempt = 1): Promise<AttemptOutcome> {
++  let statusCode: number | undefined;
++  let error: string | undefined;
++
++  try {
++    const res = await httpClient.post(delivery.url, delivery.payload, {
++      timeout: webhookConfig.timeoutMs,
++      headers: { 'Idempotency-Key': delivery.id },
++    });
++    statusCode = res.status;
++    if (res.status < 300) {
++      await jobStore.recordAttempt(delivery.id, attempt, { statusCode });
++      return { kind: 'delivered', statusCode };
++    }
++  } catch (err) {
++    error = err instanceof Error ? err.message : String(err);
++  }
++
++  if (shouldRetry(attempt, statusCode)) {
++    const nextRetryAt = new Date(Date.now() + nextDelayMs(attempt));
++    await jobStore.recordAttempt(delivery.id, attempt, { statusCode, error, nextRetryAt });
++    await jobStore.schedule(delivery, attempt + 1, nextRetryAt);
++    return { kind: 'retry', statusCode, error, nextRetryAt };
++  }
++
++  await jobStore.recordAttempt(delivery.id, attempt, { statusCode, error });
++  return { kind: 'dead', statusCode, error };
+ }
+diff --git a/src/queue/job-store.ts b/src/queue/job-store.ts
+--- a/src/queue/job-store.ts
++++ b/src/queue/job-store.ts
+@@ -12,4 +12,24 @@ export const jobStore = {
+   async enqueue(job: Job) { /* existing */ },
++
++  async recordAttempt(
++    deliveryId: string,
++    attempt: number,
++    data: { statusCode?: number; error?: string; nextRetryAt?: Date },
++  ) {
++    await db.query(
++      `INSERT INTO webhook_attempts (delivery_id, attempt, status_code, error, next_retry_at)
++       VALUES ($1, $2, $3, $4, $5)
++       ON CONFLICT (delivery_id, attempt) DO NOTHING`,
++      [deliveryId, attempt, data.statusCode ?? null, data.error ?? null, data.nextRetryAt ?? null],
++    );
++  },
++
++  async schedule(delivery: WebhookDelivery, attempt: number, runAt: Date) {
++    await this.enqueue({ type: 'webhook', delivery, attempt, runAt });
++  },
+ };
+diff --git a/src/webhooks/retry-policy.test.ts b/src/webhooks/retry-policy.test.ts
+new file mode 100644
+--- /dev/null
++++ b/src/webhooks/retry-policy.test.ts
+@@ -0,0 +1,22 @@
++import { nextDelayMs, shouldRetry } from './retry-policy';
++
++describe('nextDelayMs', () => {
++  it('doubles per attempt without jitter', () => {
++    expect(nextDelayMs(1, () => 0.5)).toBe(30_000);
++    expect(nextDelayMs(3, () => 0.5)).toBe(120_000);
++  });
++  it('caps at maxDelayMs', () => {
++    expect(nextDelayMs(20, () => 0.5)).toBe(3_600_000);
++  });
++});
++
++describe('shouldRetry', () => {
++  it('retries 5xx, 408, 429 and network errors', () => {
++    expect(shouldRetry(1, 503)).toBe(true);
++    expect(shouldRetry(1, 429)).toBe(true);
++    expect(shouldRetry(1, undefined)).toBe(true);
++  });
++  it('stops on 4xx and at max attempts', () => {
++    expect(shouldRetry(1, 404)).toBe(false);
++    expect(shouldRetry(6, 503)).toBe(false);
++  });
++});
+diff --git a/src/webhooks/dispatcher.test.ts b/src/webhooks/dispatcher.test.ts
+--- a/src/webhooks/dispatcher.test.ts
++++ b/src/webhooks/dispatcher.test.ts
+@@ -1,12 +1,38 @@
+ import { dispatch } from './dispatcher';
+-import { httpClient } from '../http/client';
++import { httpClient } from '../http/client';
++import { jobStore } from '../queue/job-store';
+
+ vi.mock('../http/client');
++vi.mock('../queue/job-store');
+
+ describe('dispatch', () => {
+-  it('posts the payload', async () => {
++  const delivery = { id: 'd-1', url: 'https://example.test/hook', payload: { a: 1 } };
++
++  it('returns delivered on 2xx and records the attempt', async () => {
+     vi.mocked(httpClient.post).mockResolvedValue({ status: 200 } as any);
+-    await dispatch({ id: 'd-1', url: 'https://example.test/hook', payload: {} });
+-    expect(httpClient.post).toHaveBeenCalled();
++    const out = await dispatch(delivery);
++    expect(out.kind).toBe('delivered');
++    expect(jobStore.recordAttempt).toHaveBeenCalledWith('d-1', 1, { statusCode: 200 });
++  });
++
++  it('schedules a retry on 503', async () => {
++    vi.mocked(httpClient.post).mockResolvedValue({ status: 503 } as any);
++    const out = await dispatch(delivery);
++    expect(out.kind).toBe('retry');
++    expect(jobStore.schedule).toHaveBeenCalledWith(delivery, 2, expect.any(Date));
++  });
++
++  it('marks dead on 404', async () => {
++    vi.mocked(httpClient.post).mockResolvedValue({ status: 404 } as any);
++    const out = await dispatch(delivery);
++    expect(out.kind).toBe('dead');
++    expect(jobStore.schedule).not.toHaveBeenCalled();
+   });
+ });
+diff --git a/src/queue/job-store.test.ts b/src/queue/job-store.test.ts
+--- a/src/queue/job-store.test.ts
++++ b/src/queue/job-store.test.ts
+@@ -3,6 +3,18 @@ import { jobStore } from './job-store';
+
+ vi.mock('../db');
+
++describe('recordAttempt', () => {
++  it('inserts with ON CONFLICT DO NOTHING', async () => {
++    await jobStore.recordAttempt('d-1', 2, { statusCode: 503 });
++    expect(vi.mocked(db.query).mock.calls[0][0]).toContain('ON CONFLICT (delivery_id, attempt) DO NOTHING');
++  });
++});
++
+ describe('enqueue', () => {
+   it('stores the job', async () => { /* existing */ });
+ });

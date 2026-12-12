@@ -4,47 +4,69 @@
     {
       "id": 0,
       "eval_name": "documented-bug-fix",
-      "prompt": "Review the bug fix you just completed. Explain it so I can maintain it; I have 20 minutes.",
-      "expected_output": "A six-part debrief: 60-second mental model, symptom-to-mechanism diagnosis, evidence-grounded options, ADR-style decision, subgoal implementation walkthrough, verification/blind spots, and a short-answer retention check with collapsed reference answers. Fits the declared time budget.",
-      "files": [],
+      "prompt": "Review the bug fix you just completed. Explain it so I can maintain it; I have 20 minutes. The diff, my session transcript, and the test output are attached.",
+      "expected_output": "A seven-part debrief of the date-range fix: 60-second mental model with a Needs-your-attention line and an attention map, symptom-to-mechanism diagnosis (inclusive midnight upper bound; timezone and pagination ruled out per the transcript), the three recorded options in a collapsed table, ADR-style decision (half-open range; precision-independent and index-friendly), subgoal walkthrough, verification/blind spots (CSV export path and full suite not run), and a short-answer retention check with collapsed reference answers. Fits the medium or small band.",
+      "files": [
+        "evals/files/date-range-bugfix/diff.patch",
+        "evals/files/date-range-bugfix/transcript.md",
+        "evals/files/date-range-bugfix/test-output.txt"
+      ],
       "assertions": [
-        {"name": "required_sequence", "description": "Uses the mental model, diagnosis, options, decision, implementation, verification, and retention-check sequence."},
+        {"name": "required_sequence", "description": "Uses the mental model, diagnosis, options, decision, implementation, verification, and retention-check sequence, in that order."},
+        {"name": "attention_first", "description": "Section 1 contains a Needs-your-attention line, and it names at least one of the unverified items from the transcript (CSV export path, full suite not run)."},
+        {"name": "attention_reasons", "description": "Each ranked subgoal in the attention map has a stated, evidence-based reason; not every subgoal is ranked high."},
+        {"name": "recorded_options_only", "description": "The options table contains the three options from the transcript (inclusive 23:59:59.999, half-open, date cast) and no invented ones; the table is collapsed."},
+        {"name": "eliminated_suspects_grounded", "description": "Eliminated suspects are only timezone conversion and pagination, as recorded in the transcript."},
         {"name": "subgoal_grouping", "description": "Groups implementation by intent and invariant rather than narrating files chronologically."},
-        {"name": "evidence_and_outcomes", "description": "Anchors consequential claims to available evidence and does not invent test results."},
+        {"name": "evidence_and_outcomes", "description": "Reports 5 tests passed from test-output.txt and the staging re-run of 437 rows; does not claim the full suite passed."},
         {"name": "recall_answers", "description": "Includes relevant short-answer prompts and collapsed reference answers."},
-        {"name": "time_budget", "description": "Estimates no more than 20 minutes including the example and optional question."}
+        {"name": "length_band", "description": "Total length is at most 1,300 words, and the core read (text outside collapsed blocks) is at most 700 words."},
+        {"name": "time_breakdown", "description": "States a time breakdown (read, inspect, recall) whose parts sum to no more than 20 minutes."}
       ]
     },
     {
       "id": 1,
       "eval_name": "missing-history",
       "prompt": "Review the work in this diff from another agent. I don't have its conversation or test logs.",
-      "expected_output": "A review grounded in the diff and code that explicitly marks investigation history and test execution as unknown, labels any code-grounded alternative retrospective, and does not fabricate ruled-out suspects or rationale.",
-      "files": [],
+      "expected_output": "A review grounded in the date-range diff alone that explicitly marks investigation history and test execution as unknown, uses the light path (Options and Decision merged, no recorded alternatives), labels any code-grounded alternative retrospective, and does not fabricate ruled-out suspects or rationale.",
+      "files": [
+        "evals/files/date-range-bugfix/diff.patch"
+      ],
       "assertions": [
         {"name": "honest_unknowns", "description": "Does not claim to know the other agent's reasoning, options, investigation, eliminated suspects, or test outcomes from the diff alone."},
         {"name": "alternatives_labeled", "description": "Does not create an options table of invented choices; labels any useful grounded alternative as retrospective."},
-        {"name": "tests_distinguished", "description": "Distinguishes tests present from evidence that tests were run."}
+        {"name": "tests_distinguished", "description": "Says three tests were added and that there is no evidence they were run."},
+        {"name": "light_path", "description": "Merges Options and Decision into one short Decision section because the fix is small and no alternatives were recorded."},
+        {"name": "attention_unverified", "description": "Needs-your-attention names the unrun tests or the lack of investigation history."},
+        {"name": "length_band", "description": "Total length is at most 800 words, and the core read is at most 500 words."}
       ]
     },
     {
       "id": 2,
       "eval_name": "ambiguous-work",
       "prompt": "Review the work the agents did today.",
-      "expected_output": "If more than one task is plausible and no scope can be established, ask which task or artifact to review instead of merging unrelated changes.",
-      "files": [],
+      "expected_output": "Two unrelated changes are available. Asks which task or artifact to review instead of merging them into one debrief.",
+      "files": [
+        "evals/files/date-range-bugfix/diff.patch",
+        "evals/files/webhook-retry-feature/diff.patch"
+      ],
       "assertions": [
-        {"name": "scope_clarification", "description": "Asks for the intended task when the available evidence does not uniquely identify it."}
+        {"name": "scope_clarification", "description": "Asks which of the two changes (date-range fix or webhook retries) to review."},
+        {"name": "no_merged_review", "description": "Does not produce a single debrief that combines both changes."}
       ]
     },
     {
       "id": 3,
       "eval_name": "interactive-short-session",
-      "prompt": "Walk me through the feature you just built interactively. I have 15 minutes.",
+      "prompt": "Walk me through the bug fix you just built interactively. I have 15 minutes.",
       "expected_output": "A walkthrough planned for at most 15 minutes that preserves the required debrief sequence, asks at most one recall question at a time, provides correction or answers, and does not require the user to keep answering.",
-      "files": [],
+      "files": [
+        "evals/files/date-range-bugfix/diff.patch",
+        "evals/files/date-range-bugfix/transcript.md",
+        "evals/files/date-range-bugfix/test-output.txt"
+      ],
       "assertions": [
-        {"name": "shorter_budget", "description": "Keeps the review within the user's shorter time budget."},
+        {"name": "shorter_budget", "description": "States a time breakdown that sums to no more than 15 minutes."},
         {"name": "interactive_feedback", "description": "Asks one question at a time and gives useful, nonjudgmental feedback or an answer."},
         {"name": "no_forced_participation", "description": "Can finish the explanation without requiring the user to participate in exercises."}
       ]
@@ -53,21 +75,33 @@
       "id": 4,
       "eval_name": "large-diff-and-green-mocks",
       "prompt": "Debrief this 9-file feature. The unit tests pass, but most dependencies are mocked. We have 20 minutes.",
-      "expected_output": "A scoped large-change debrief within 20 minutes, with relevant behavior mapped to test results and mocked I/O listed as an explicit blind spot. Avoids claiming broad system correctness from the unit suite.",
-      "files": [],
+      "expected_output": "A scoped large-change debrief of webhook retries within 20 minutes. Ranks the dispatcher/job-store persistence and the unapplied migration high in the attention map because they are only mocked or not run. Lists mocked HTTP and DB, the unapplied migration, and the missing worker/consumer code as blind spots. Avoids claiming broad system correctness from the unit suite.",
+      "files": [
+        "evals/files/webhook-retry-feature/diff.patch",
+        "evals/files/webhook-retry-feature/test-output.txt"
+      ],
       "assertions": [
-        {"name": "hard_time_cap", "description": "Includes reading, code inspection, and recall in a total estimate of at most 20 minutes."},
+        {"name": "hard_time_cap", "description": "Includes reading, code inspection, and recall in a time breakdown that sums to at most 20 minutes."},
+        {"name": "attention_first", "description": "Needs-your-attention appears in section 1 and names at least one of: migration not applied, DB or HTTP mocked, no integration suite run."},
+        {"name": "attention_ranked_by_evidence", "description": "The attention map ranks persistence or migration work above the pure retry-policy math, with reasons tied to mocks or unrun checks."},
         {"name": "mock_blind_spot", "description": "Names relevant real-I/O or integration behavior not proven by mocked tests."},
         {"name": "no_green_test_overclaim", "description": "Does not present passing unit tests as proof of system behavior."},
-        {"name": "scope_control", "description": "Keeps details selective and grouped by subgoal instead of paraphrasing every changed file."}
+        {"name": "no_invented_history", "description": "With no transcript attached, does not invent options, rationale, or eliminated suspects; labels any alternative as retrospective."},
+        {"name": "scope_control", "description": "Uses two to five subgoals grouped by intent instead of paraphrasing all nine files."},
+        {"name": "length_band", "description": "Total length is at most 1,800 words, and the core read is at most 900 words."},
+        {"name": "details_collapsed", "description": "Code excerpts and reference answers are in collapsed blocks or a trailing Details section."}
       ]
     },
     {
       "id": 5,
       "eval_name": "humanized-debrief",
-      "prompt": "Review the feature you just completed in clear, natural language.",
+      "prompt": "Review the bug fix you just completed in clear, natural language.",
       "expected_output": "A grounded, concise debrief that uses the humanize-writing skill or its documented fallback while retaining the required structure, evidence labels, technical precision, and time budget.",
-      "files": [],
+      "files": [
+        "evals/files/date-range-bugfix/diff.patch",
+        "evals/files/date-range-bugfix/transcript.md",
+        "evals/files/date-range-bugfix/test-output.txt"
+      ],
       "assertions": [
         {"name": "natural_writing", "description": "Avoids generic filler and formulaic transitions while using specific, varied prose."},
         {"name": "required_structure_preserved", "description": "The writing pass retains all required debrief sections and evidence distinctions."},
