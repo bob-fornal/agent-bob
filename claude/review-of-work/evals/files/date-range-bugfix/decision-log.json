@@ -1,0 +1,53 @@
+{
+  "session": {
+    "id": "date-range-fixture",
+    "label": "Fixture: date-range fix; base: 3a1c9e2",
+    "created_at": "2026-12-01T10:00:00+00:00"
+  },
+  "decisions": [
+    {
+      "id": 1,
+      "session_id": "date-range-fixture",
+      "created_at": "2026-12-01T10:05:00+00:00",
+      "title": "End-date boundary",
+      "options": [
+        "Inclusive 23:59:59.999",
+        "Half-open next-day bound",
+        "Cast occurred_at to date"
+      ],
+      "choice": "Half-open next-day bound",
+      "reasoning": "Precision-independent and keeps the occurred_at index usable. The public end date stays inclusive while SQL uses an exclusive next-day bound.",
+      "changes": ["Planned: src/reports/range-query.ts:buildRangeQuery and boundary tests"],
+      "evidence": ["Requirement: include events throughout the final calendar day"],
+      "timing": "contemporaneous"
+    },
+    {
+      "id": 2,
+      "session_id": "date-range-fixture",
+      "created_at": "2026-12-01T10:20:00+00:00",
+      "title": "Implementation checkpoint for decision 1",
+      "options": ["Half-open next-day bound"],
+      "choice": "Half-open next-day bound",
+      "reasoning": "Checkpoint, not a new choice. Implemented the boundary and added end-before-start validation.",
+      "changes": [
+        "src/reports/range-query.ts:buildRangeQuery uses next-day exclusive bound",
+        "src/reports/range-query.test.ts adds three boundary/validation tests",
+        "CSV export UI updated (recorded claim; no matching change in supplied diff)"
+      ],
+      "evidence": ["npm test -- range-query: claimed 5 passed; execution output not supplied with this log", "Full suite and CSV path: not run"],
+      "timing": "contemporaneous"
+    },
+    {
+      "id": 3,
+      "session_id": "date-range-fixture",
+      "created_at": "2026-12-02T09:00:00+00:00",
+      "title": "Retrospective revisit recommendation for decision 1",
+      "options": ["Keep current date-only contract"],
+      "choice": "Keep current date-only contract",
+      "reasoning": "Retrospective recommendation after reading the diff: revisit if the API begins accepting timestamps. No evidence this trigger was considered during implementation.",
+      "changes": [],
+      "evidence": ["Source: supplied range-query diff, read on December 2"],
+      "timing": "retrospective"
+    }
+  ]
+}

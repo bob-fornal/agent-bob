@@ -1,0 +1,63 @@
+diff --git a/src/reports/range-query.ts b/src/reports/range-query.ts
+index 3a1c9e2..8f04b7d 100644
+--- a/src/reports/range-query.ts
++++ b/src/reports/range-query.ts
+@@ -1,22 +1,30 @@
+ import { parseISO, isValid } from 'date-fns';
++import { addDays, startOfDay } from 'date-fns';
+
+ export interface RangeFilter {
+   start: string; // YYYY-MM-DD, inclusive
+   end: string;   // YYYY-MM-DD, inclusive
+ }
+
++/**
++ * Builds a half-open UTC range [start, nextDay(end)) so every event on the
++ * end date is included, whatever its time of day.
++ */
+ export function buildRangeQuery(filter: RangeFilter): { sql: string; params: Date[] } {
+   const start = parseISO(`${filter.start}T00:00:00Z`);
+   const end = parseISO(`${filter.end}T00:00:00Z`);
+
+   if (!isValid(start) || !isValid(end)) {
+     throw new RangeError(`Invalid range: ${filter.start}..${filter.end}`);
+   }
++  if (end < start) {
++    throw new RangeError(`End before start: ${filter.start}..${filter.end}`);
++  }
++
++  const endExclusive = addDays(startOfDay(end), 1);
+
+   return {
+-    sql: 'SELECT * FROM events WHERE occurred_at >= $1 AND occurred_at <= $2',
+-    params: [start, end],
++    sql: 'SELECT * FROM events WHERE occurred_at >= $1 AND occurred_at < $2',
++    params: [start, endExclusive],
+   };
+ }
+diff --git a/src/reports/range-query.test.ts b/src/reports/range-query.test.ts
+index 51d2a07..c9e3f11 100644
+--- a/src/reports/range-query.test.ts
++++ b/src/reports/range-query.test.ts
+@@ -14,4 +14,24 @@ describe('buildRangeQuery', () => {
+     expect(() => buildRangeQuery({ start: '2026-13-01', end: '2026-12-01' }))
+       .toThrow(RangeError);
+   });
++
++  it('includes events late on the end date', () => {
++    const { sql, params } = buildRangeQuery({ start: '2026-11-01', end: '2026-11-30' });
++    expect(sql).toContain('occurred_at < $2');
++    expect(params[1].toISOString()).toBe('2026-12-01T00:00:00.000Z');
++  });
++
++  it('treats a single-day range as the whole day', () => {
++    const { params } = buildRangeQuery({ start: '2026-11-30', end: '2026-11-30' });
++    expect(params[0].toISOString()).toBe('2026-11-30T00:00:00.000Z');
++    expect(params[1].toISOString()).toBe('2026-12-01T00:00:00.000Z');
++  });
++
++  it('rejects an end date before the start date', () => {
++    expect(() => buildRangeQuery({ start: '2026-11-30', end: '2026-11-01' }))
++      .toThrow(/End before start/);
++  });
+ });

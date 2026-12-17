@@ -6,6 +6,9 @@ Personal collection of [Claude Code](https://claude.com/claude-code) skills. A s
 
 | Skill | Triggers on | What it does |
 |---|---|---|
+| [`cloudflare-worker/`](cloudflare-worker/) | Cloudflare Workers, D1, Durable Objects, KV, or Workers AI work | Applies the same sectioned runtime and schema guidance as Copilot's Cloudflare agent. |
+| [`typescript-linting/`](typescript-linting/) | TypeScript/JSON linting, formatting, or configuration work | Applies the same import, typing, style, and tooling guidance as Copilot's linting agent. |
+| [`decision-log/`](decision-log/) | Track decisions during implementation, including `/decision-log`; retrieve evidence for `/review-of-work` | Persists options, choices, rationale, change checkpoints, and evidence in a local ignored database using a bundled portable CLI. |
 | [`humanize-writing/`](humanize-writing/) | Any substantive writing task (emails, posts, docs, PR descriptions, essays...) | Actively avoids generic "AI-sounding" tells -- overused vocabulary, boilerplate phrases, robotic sentence rhythm, formulaic structure. |
 | [`review-of-work/`](review-of-work/) | Requests to review or debrief completed agent work, including `/review-of-work` | Teaches the diagnosis, alternatives, decision, implementation, and testing in a review of at most 20 minutes. |
 | [`technical-writer/`](technical-writer/) | Technical documentation, procedures, API docs, and READMEs | Grounds technical claims in project sources and organizes instructions for the reader's task. |
@@ -31,6 +34,10 @@ Claude Code loads skills from `~/.claude/skills/<skill-name>/` (personal, all pr
 `.claude/skills/<skill-name>/` (a single project). To install one of these:
 
 ```bash
+mkdir -p ~/.claude/skills
+cp -r cloudflare-worker ~/.claude/skills/
+cp -r typescript-linting ~/.claude/skills/
+cp -r decision-log ~/.claude/skills/
 cp -r humanize-writing ~/.claude/skills/
 cp -r review-of-work ~/.claude/skills/
 cp -r technical-writer ~/.claude/skills/
@@ -44,6 +51,15 @@ For a debrief, run `/review-of-work` after the agent's task or ask to review
 the work, optionally identifying a PR, diff, or commit. Install
 `humanize-writing` alongside it for the debrief's final writing pass; the
 review skill also includes a fallback if it is unavailable.
+Install `decision-log` alongside `review-of-work` and run `/decision-log`
+**before implementation** to capture choices while they are made. The debrief
+reads the matching existing log and can clear that session afterward when
+explicitly requested; it cannot recover unreported decisions afterward.
+For consistent capture, add an instruction
+to the target harness's project/user instructions to load `decision-log` at
+the start of implementation tasks and retain its database path and session
+ID through context changes. Installing the skill alone does not guarantee
+it will be invoked on every task.
 `technical-writer` also uses `humanize-writing` for its prose pass when
 available and includes its own fallback.
 
@@ -58,6 +74,57 @@ cp agents/update-pr.md ~/.claude/agents/
 For the optional test-discovery helper used by `update-pr`, see the [installation and usage instructions](../README.md#update-pr).
 
 ---
+
+## Shared Harness Assets
+
+`cloudflare-worker` and `typescript-linting` are native Claude skills adapted
+from Copilot's sectioned agents. Their full references live inside each
+skill directory, so copying the directory is enough.
+
+`persistent-memory.md` contains the same portable guidance as Copilot's file.
+It is not loaded automatically: apply relevant entries through your supported
+project/user instructions, such as `CLAUDE.md`, rather than assuming the
+filename registers a memory store.
+
+`tools/find_related_tests.py` is the same optional PR helper used by both
+harnesses. From this folder, install it with:
+
+```bash
+mkdir -p ~/.local/share/agent-bob
+cp tools/find_related_tests.py ~/.local/share/agent-bob/
+```
+
+The decision-log and prose checkers remain bundled inside their skills.
+See the [cross-harness guide](../README.md#cross-harness-assets) for source
+ownership and synchronization. Don't edit generated copies independently.
+
+## `decision-log`
+
+I want the options and rationale recorded while the work is happening.
+The [Decision Log guide](decision-log/README.md) covers the full workflow:
+install, capture, review, then clear one session or reset the selected log.
+
+Local engineering decision capture, independent of the agent's context
+window. Records actual alternatives, choices, rationale, and follow-up
+implementation/check checkpoints with evidence references. Defaults in the
+skill workflow to a project-local `.agent-bob/decisions.sqlite3`, after
+verifying it is ignored. Supports retrospective labels, append-only
+corrections, read-only retrieval for debriefs, and confirmed per-session
+clearing once the evidence has served its purpose. Other sessions are
+preserved; cleanup is never automatic.
+The standalone skill also offers `reset --confirm` to clear all sessions in
+one selected database. Whole-database reset is not part of `/review-of-work`.
+
+**Contents:**
+- `README.md` -- user guide, runnable CLI examples, field reference, and troubleshooting.
+- `SKILL.md` -- setup, capture checkpoints, failure handling, and read-only retrieval.
+- `scripts/decision_log.py` -- standalone Python 3 CLI; no third-party dependencies.
+- `evals/evals.json` -- capture, recovery, missing history, and failure scenarios.
+
+The entire skill directory is portable; no sibling repository tooling is
+required after installation. Other harnesses can follow the same workflow
+and run the bundled script directly. See the [CLI usage](../README.md#local-decision-log)
+for standalone installation.
 
 ## `technical-writer`
 
@@ -76,7 +143,11 @@ An evidence-grounded teaching handoff for a completed feature, task, or bug.
 It explains all five aspects of the work, separates documented history from
 inference, and includes an optional recall or transfer question with an answer.
 It applies `humanize-writing` to the final draft. It is a walkthrough, not an
-automatic code review.
+automatic code review. It uses `decision-log` in read-only evidence mode when
+available, preserving contemporaneous/retrospective/unknown timing and
+checking recorded implementation claims against the actual diff. It may
+clear the reviewed session afterward on explicit request, without removing
+other sessions.
 
 **Contents:**
 - `SKILL.md` -- debrief workflow, writing pass, and 20-minute presentation budget.

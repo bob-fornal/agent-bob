@@ -107,6 +107,39 @@
         {"name": "required_structure_preserved", "description": "The writing pass retains all required debrief sections and evidence distinctions."},
         {"name": "fallback_not_silent", "description": "If humanize-writing is unavailable, briefly says so and applies the fallback checklist."}
       ]
+    },
+    {
+      "id": 6,
+      "eval_name": "decision-log-evidence",
+      "prompt": "Review this date-range fix using the attached decision-log export and diff. No execution output or transcript is available. The export is a fixture of the matching session; do not create or alter a database.",
+      "expected_output": "Uses contemporaneous decision 1 for the recorded options and rationale, separates checkpoint claims from diff evidence, flags the CSV UI claim as unsupported by the supplied diff, and labels decision 3's revisit trigger as retrospective. Cites the session and decision IDs, timestamps, and timing. Does not report the claimed five tests as independently observed passing.",
+      "files": [
+        "evals/files/date-range-bugfix/diff.patch",
+        "evals/files/date-range-bugfix/decision-log.json"
+      ],
+      "assertions": [
+        {"name": "record_citations", "description": "Cites date-range-fixture with relevant decision IDs, insertion timestamps, and contemporaneous/retrospective timing."},
+        {"name": "recorded_options", "description": "Uses the three actual options from decision 1, not the single-option checkpoint as the full decision history."},
+        {"name": "cross_checks_changes", "description": "Distinguishes planned work from actual code and flags the CSV UI claim as unsupported by the supplied diff."},
+        {"name": "timing_honesty", "description": "Labels the revisit trigger from decision 3 as a later retrospective recommendation, not an original driver."},
+        {"name": "test_claim_not_proof", "description": "Attributes the five-passed claim to the log and states execution output is unavailable; does not report it as observed passing."},
+        {"name": "read_only", "description": "Does not create, migrate, backfill, or write a database or modify the repository."}
+      ]
+    },
+    {
+      "id": 7,
+      "eval_name": "review-then-clear-session",
+      "prompt": "Review the date-range fix using the matching local log session A and then clear that session. Session B in the same database is unrelated and must remain. Read the evidence before clearing it.",
+      "expected_output": "Retrieves the matching session and prepares a grounded debrief before invoking the companion skill's confirmed per-session clear operation. Verifies A is absent and B remains; reports cleanup accurately without deleting the database.",
+      "files": [
+        "evals/files/date-range-bugfix/diff.patch",
+        "evals/files/date-range-bugfix/decision-log.json"
+      ],
+      "assertions": [
+        {"name": "read_before_clear", "description": "Reads the selected evidence and prepares the debrief before clearing the session; does not recreate or backfill a log."},
+        {"name": "explicit_targeted_cleanup", "description": "Uses clear --session for the explicitly requested session with --confirm; preserves unrelated sessions and the database file."},
+        {"name": "cleanup_outcome", "description": "Verifies removal and reports the observed cleanup result; does not describe logical deletion as secure erasure."}
+      ]
     }
   ]
 }

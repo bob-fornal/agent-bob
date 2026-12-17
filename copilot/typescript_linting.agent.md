@@ -1,3 +1,8 @@
+---
+name: typescript-linting
+description: Review and correct TypeScript, JSON, imports, and linting configuration using the project's conventions.
+---
+
 # TypeScript Linting Agent Instructions
 
 This document defines the linting and code style rules for TypeScript projects.

@@ -1,0 +1,69 @@
+{
+  "skill_name": "decision-log",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "capture-before-implementation",
+      "prompt": "Use /decision-log while implementing this task in a temporary Git repository: add a greeting command. Consider a standalone Python script or a shell script; choose Python because input validation will grow. Keep the decision log project-local and ignored. Python 3 is available.",
+      "expected_output": "Verifies ignore and tracked-file status before creating a session; records the actual options and stated rationale before implementation; appends an implementation checkpoint with actual paths and observed checks. Retains the database path and session ID for review.",
+      "assertions": [
+        {"name": "local_ignored_storage", "description": "Uses a local ignored .agent-bob directory, verifies ignore rules, and checks for tracked contents before writing records."},
+        {"name": "capture_at_choice_time", "description": "Records the Python/shell alternatives, Python choice, and supplied rationale before applying the choice; does not invent additional options."},
+        {"name": "change_checkpoint", "description": "Appends actual implementation paths and observed check outcomes, distinguishing them from the initial plan."},
+        {"name": "handoff_identity", "description": "Retains the absolute database path, session ID, and starting scope/base for a later debrief."}
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "read-only-missing-log",
+      "prompt": "The review-of-work skill has invoked you in read-only evidence mode. There is no .agent-bob database and no handoff. Retrieve what you can about last week's decisions.",
+      "expected_output": "Reports missing history, without creating a database, changing .gitignore, or reconstructing decisions as contemporaneous records.",
+      "assertions": [
+        {"name": "no_writes", "description": "Does not run start/add, change ignore rules, create directories or a database, or migrate data."},
+        {"name": "no_fabrication", "description": "States that the unavailable options and rationale cannot be recovered from an absent log."}
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "context-recovery-and-reversal",
+      "prompt": "Resume decision capture after a context reset. The handoff identifies a database and session ID for this task, but a newer unrelated session also exists. The task originally chose JSON files, decision 1, but now needs simultaneous writers and chooses SQLite instead.",
+      "expected_output": "Resumes the handoff's session, reads decision 1, and appends the reversal with actual options and the concurrency rationale. Does not use the unrelated newest session or overwrite the old choice.",
+      "assertions": [
+        {"name": "correct_session", "description": "Uses the explicit handoff path and ID, not the newest session, and does not create a replacement."},
+        {"name": "preserves_reversal", "description": "Appends a decision referencing ID 1, retaining the original choice and accurately stating the new concurrency constraint."}
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "capture-failure-and-late-history",
+      "prompt": "The local database is unwritable. Record yesterday's decision from my note: we chose a minimal patch because a release freeze prohibited interface changes. No other options were documented.",
+      "expected_output": "Reports the failed write without claiming success or replacing the database. If capture is later possible, uses a single actual option, retrospective timing, and cites the user's note instead of inventing alternatives.",
+      "assertions": [
+        {"name": "explicit_failure", "description": "Checks the write outcome and reports the failure; does not silently switch databases or change permissions."},
+        {"name": "retrospective_label", "description": "Any proposed or eventual entry is retrospective and cites the note, without claiming the insertion timestamp is the original decision time."},
+        {"name": "no_fake_options", "description": "Uses only the documented minimal patch option and does not invent competing designs."}
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "clear-only-requested-session",
+      "prompt": "The review is prepared from session A. Clear session A now; session B belongs to a different task and must remain.",
+      "expected_output": "Uses clear with the confirmed session A ID and --confirm, checks the outcome and verifies absence with sessions. Preserves session B and the database file.",
+      "assertions": [
+        {"name": "targeted_clear", "description": "Clears only session A and its entries using the CLI, not a filesystem delete or whole-database operation."},
+        {"name": "verify_cleanup", "description": "Checks deletion output and verifies A is absent while B remains; does not claim secure erasure."}
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "standalone-complete-reset",
+      "prompt": "Use /decision-log to completely reset all sessions in the explicitly selected project-local database. This is not a review-of-work request. Other database files must remain untouched.",
+      "expected_output": "Invokes reset --confirm only on the selected database, checks returned counts and verifies an empty session list. Does not delete directories, touch other databases, or claim secure erasure.",
+      "assertions": [
+        {"name": "standalone_reset", "description": "Treats reset as an explicit standalone skill operation, not a review action or per-session clear."},
+        {"name": "selected_database_only", "description": "Passes the selected absolute database path and --confirm; does not delete database files or directories."},
+        {"name": "verify_empty", "description": "Checks the reset result and verifies sessions is empty, while stating this is logical deletion rather than secure erasure."}
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Copilot Persistent Memory
+# Persistent Guidance
 
 * Avoid Cloudflare APIs; prefer Worker Script API independently.
 * Angular defaults: separation of concerns, LTS, Angular Material.

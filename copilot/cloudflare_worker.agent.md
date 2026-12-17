@@ -1,3 +1,8 @@
+---
+name: cloudflare-worker
+description: Implement Cloudflare Workers, D1 schemas, Durable Objects, KV storage, and Workers AI integrations using verified runtime behavior.
+---
+
 # Cloudflare Worker & D1 Agent Instructions
 
 This parent document now references section files.
